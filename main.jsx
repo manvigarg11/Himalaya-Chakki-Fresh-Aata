@@ -63,7 +63,7 @@ function Contact() {
     if(Object.values(data).some(v=>!v)||!/^\+?\d{10,15}$/.test(data.phone.replace(/[ -]/g,"")))
       return setStatus("Complete every field and enter a phone number with 10 to 15 digits.");
     const message=["Himalaya enquiry",data.name,data.phone,data.email,data.message].join("\n");
-    location.href="https://wa.me/919193572012?text="+encodeURIComponent(message);
+    location.href="https://wa.me/919639283199?text="+encodeURIComponent(message);
   }
   return <section id="contact-us">
     <div>
@@ -71,7 +71,7 @@ function Contact() {
       <h1>Contact Us</h1>
       <p>Questions about pack sizes, delivery or bulk orders? Call Ashish or use the form.</p>
       <h3>Ashish Kumar Garg</h3>
-      <a className="button" href="tel:+919193572012"><Phone size={18}/>+91 91935 72012</a>
+      <a className="button" href="tel:+919639283199"><Phone size={18}/>+91 96392 83199</a>
       <p><a href="#our-products">← Browse our products</a></p>
     </div>
     <form onSubmit={submit}>
