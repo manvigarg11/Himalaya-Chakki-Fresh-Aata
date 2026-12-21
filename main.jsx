@@ -1,0 +1,357 @@
+import {Phone} from "lucide-react";
+import React, { useState } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  Wheat,
+  ShoppingBag,
+  ArrowRight,
+  Menu,
+  X,
+  Leaf,
+  ShieldCheck,
+  MountainSnow,
+  Plus,
+  Minus,
+} from "lucide-react";
+import "@fontsource/dm-sans/latin-400.css";
+import "@fontsource/dm-sans/latin-600.css";
+import "@fontsource/fraunces/latin-600.css";
+import "./style.css";
+const range = [
+  ["Chakki Fresh Aata", "Whole wheat flour for soft rotis and parathas", [5]],
+  [
+    "Chakki Fresh Besan",
+    "Gram flour for crisp pakoras and laddoos",
+    [1, 2, 5, 10],
+  ],
+  ["Chawal Atta", "Rice flour for dosas and delicate modaks", [1, 2, 5]],
+];
+const links = ["Home", "Our Products", "Our Story", "FAQs", "Contact Us"];
+const id = (s) => s.toLowerCase().replace(" ", "-");
+function Product({ item, i, add }) {
+  const [name, description, sizes] = item;
+  const [size, set] = useState(sizes[0]);
+  return (
+    <article>
+      <div className={"pack p" + i} role="img" aria-label={name} />
+      <h3>{name}</h3>
+      <p>{description}</p>
+      <div className="row">
+        <select
+          aria-label={name + " weight"}
+          onChange={(e) => set(e.target.value)}
+        >
+          {sizes.map((s) => (
+            <option key={s} value={s}>
+              {s} kg
+            </option>
+          ))}
+        </select>
+        <button onClick={() => add(name + " · " + size + " kg", 1)}>
+          Add to bag <Plus size={17} />
+        </button>
+      </div>
+    </article>
+  );
+}
+function Contact() {
+  const [status,setStatus]=useState("");
+  async function submit(event) {
+    event.preventDefault();
+    const form=event.currentTarget;
+    const data=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]));
+    if(Object.values(data).some(v=>!v)||!/^\+?\d{10,15}$/.test(data.phone.replace(/[ -]/g,"")))
+      return setStatus("Complete every field and enter a phone number with 10 to 15 digits.");
+    const message=["Himalaya enquiry",data.name,data.phone,data.email,data.message].join("\n");
+    location.href="https://wa.me/919193572012?text="+encodeURIComponent(message);
+  }
+  return <section id="contact-us">
+    <div>
+      <div className="label"><Wheat/>Himalaya</div>
+      <h1>Contact Us</h1>
+      <p>Questions about pack sizes, delivery or bulk orders? Call Ashish or use the form.</p>
+      <h3>Ashish Kumar Garg</h3>
+      <a className="button" href="tel:+919193572012"><Phone size={18}/>+91 91935 72012</a>
+      <p><a href="#our-products">← Browse our products</a></p>
+    </div>
+    <form onSubmit={submit}>
+      <h3>How can we help?</h3>
+      <label>Your name<input required name="name" autoComplete="name" maxLength={100}/></label>
+      <label>Phone number<input required name="phone" type="tel" autoComplete="tel" maxLength={22}/></label>
+      <label>Email address<input required name="email" type="email" autoComplete="email" maxLength={120}/></label>
+      <label>Message<textarea required rows={4} name="message" maxLength={1500}/></label>
+      <p>Review your details in WhatsApp and tap Send to finish.</p>
+      <button disabled={status==="Saving…"}>Continue to WhatsApp <ArrowRight size={18}/></button>
+      <div role="status">{status}</div>
+    </form>
+  </section>
+}
+function App() {
+  const [contact,setContact]=useState(location.hash==="#contact-us");
+  React.useEffect(()=>{
+    function route(){
+      setContact(location.hash==="#contact-us");
+      requestAnimationFrame(()=> {
+        if(location.hash==="#contact-us") window.scrollTo(0,0);
+        else document.getElementById(location.hash.slice(1)||"home")?.scrollIntoView();
+      });
+    }
+    window.addEventListener("hashchange",route);
+    return ()=>window.removeEventListener("hashchange",route);
+  },[]);
+
+  const [menu, toggle] = useState(false),
+    [panel, open] = useState(""),
+    [bag, setBag] = useState(() => {
+      try {return JSON.parse(localStorage.bag || "{}")} catch {return {}}
+    });
+  const count = Object.values(bag).reduce((a, b) => a + b, 0);
+  function change(key, n) {
+    const next = { ...bag, [key]: Math.min(99, (bag[key] || 0) + n) };
+    try {localStorage.bag = JSON.stringify(next)} catch { /* Session only */ }
+    if (!next[key]) delete next[key];
+    setBag(next);
+    open("My Bag");
+    toggle(false);
+  }
+  function downloadQuote(e) {
+    e.preventDefault();
+    const details = new FormData(e.currentTarget);
+    const text = [
+      "Himalaya Chakki Fresh Aata",
+      "Please confirm pricing and delivery for the following items.",
+      ...Object.entries(bag).map(([product, qty]) => qty + " × " + product),
+      "",
+      ...Array.from(details, ([key, value]) => key + ": " + value.trim())
+    ].join("\n");
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([text], {type:"text/plain;charset=utf-8"}));
+    link.download = "Himalaya-quote.txt";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    open("Quote request ready");
+  }
+  return (
+    <div
+      id="home"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          open("");
+          toggle(false);
+        }
+      }}
+    >
+      <header>
+        <a className="brand" href="#home">
+          <span className="logo" />{" "}
+          <div>
+            Himalaya<small>Chakki Fresh Aata</small>
+          </div>
+        </a>
+        <nav className={menu ? "show" : ""}>
+          {links.map((l) => (
+            <a key={l} onClick={() => toggle(false)} href={"#" + id(l)}>
+              {l}
+            </a>
+          ))}
+        </nav>
+        <button
+          className="bag"
+          onClick={() => {
+            open("My Bag");
+            toggle(false);
+          }}
+        >
+          <ShoppingBag size={19} /> My Bag <b>{count}</b>
+        </button>
+        <button
+          aria-label="Menu"
+          className="plain mobile"
+          onClick={() => toggle(!menu)}
+        >
+          {menu ? <X /> : <Menu />}
+        </button>
+      </header>
+      <main>{contact ? <Contact/> : <>
+        <section className="hero">
+          <div className="copy">
+            <div className="label">
+              <Wheat />
+              100% Whole Wheat
+            </div>
+            <h1>
+              Chakki Fresh
+              <br />
+              <em>Aata</em>
+            </h1>
+            <p>
+              Traditionally stone-ground whole wheat for soft, fluffy rotis and
+              the taste of home.
+            </p>
+            <a className="button" href="#our-products">
+              Shop Products <ArrowRight size={20} />
+            </a>
+          </div>
+        </section>
+        <div className="features">
+          {[
+            [Wheat, "Whole Wheat", "Bran and germ included"],
+            [MountainSnow, "Stone Ground", "Traditional chakki method"],
+            [Leaf, "Single Ingredient", "Just whole wheat"],
+            [ShieldCheck, "Packed for Freshness", "Sealed for your kitchen"],
+          ].map(([Icon, title, text]) => (
+            <div key={title}>
+              <Icon />
+              <div>
+                {title}
+                <small>{text}</small>
+              </div>
+            </div>
+          ))}
+        </div>
+        <section id="our-products">
+          <div className="label">From our chakki</div>
+          <h2>Our Products</h2>
+          <div className="grid">
+            {range.map((r, i) => (
+              <Product key={i} item={r} i={i} add={change} />
+            ))}
+          </div>
+        </section>
+        <section id="our-story">
+          <span className="logo" />
+          <div>
+            <h2>Our Story</h2>
+            <p>
+              At Himalaya, we start with a familiar kitchen ritual. A handful of
+              aata, a little water and a warm tawa bring the family together. We
+              use a traditional stone chakki to grind the whole wheat grain,
+              keeping the bran and germ in the flour.
+            </p>
+          </div>
+        </section>
+        <section id="faqs">
+          <h2>FAQs</h2>
+          {[
+            [
+              "How should I store my flour?",
+              "Keep it in a clean, airtight container in a cool, dry place away from sunlight.",
+            ],
+            [
+              "Which flour should I use for rotis?",
+              "Choose Chakki Fresh Aata. Knead with water and let the dough rest for 20 minutes before rolling.",
+            ],
+            [
+              "How do I order?",
+              "Choose your pack sizes, add them to your bag and download a quote request to share with the seller. Price and delivery need confirmation before purchase.",
+            ],
+          ].map(([q, a]) => (
+            <details key={q}>
+              <summary>{q}</summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </section>
+      </>}</main>
+      <footer style={{height: "auto", minHeight: 94, paddingBlock: 22, flexWrap: "wrap", gap: 18, lineHeight: 1.6}}>
+        <div>
+          <span>© 2027 Himalaya Chakki Fresh Aata. All Rights Reserved.</span>{" "}
+          <span style={{display: "inline-block"}}>Designed &amp; Developed by Manvi Garg</span>
+        </div>
+        <div style={{display: "flex", gap: 20, flexWrap: "wrap"}}>
+          <a href="#contact-us">Contact Us</a>
+          <a href="#home">Back to top ↑</a>
+        </div>
+      </footer>
+      {panel && (
+        <div
+          className="shade"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) open("");
+          }}
+        >
+          <aside role="dialog" aria-modal="true" aria-label={panel}>
+            <button
+              className="plain close"
+              autoFocus
+              aria-label="Close"
+              onClick={() => open("")}
+            >
+              <X />
+            </button>
+            <h2>{panel}</h2>
+            {panel === "Quote request ready" ? (
+              <p>
+                Share the downloaded text file with the seller for pricing and delivery. Nothing was sent automatically.
+              </p>
+            ) : !count ? (
+              <>
+                <p>Your bag is empty.</p>
+                <a
+                  className="button"
+                  href="#our-products"
+                  onClick={() => open("")}
+                >
+                  Explore products
+                </a>
+              </>
+            ) : (
+              <>
+                {Object.entries(bag).map(([k, v]) => (
+                  <div className="line" key={k}>
+                    {k}
+                    <div className="row">
+                      <button
+                        aria-label="Decrease"
+                        onClick={() => change(k, -1)}
+                      >
+                        <Minus size={14} />
+                      </button>
+                      {v}
+                      <button
+                        disabled={v >= 99}
+                        aria-label="Increase"
+                        onClick={() => change(k, 1)}
+                      >
+                        <Plus size={14} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+                {panel === "My Bag" ? (
+                  <button
+                    onClick={() => {
+                      open("Request a quote");
+                    }}
+                  >
+                    Request a quote <ArrowRight />
+                  </button>
+                ) : (
+                  <form onSubmit={downloadQuote}>
+                    <p>Download your details and bag as a text file to share with the seller.</p>
+                    {["Name", "Phone", "Email", "Delivery address"].map(
+                      (n, i) => (
+                        <label key={n}>
+                          {n}
+                          <input
+                            required
+                            maxLength={100}
+                            name={["name", "phone", "email", "address"][i]}
+                            type={["text", "tel", "email", "text"][i]}
+                            pattern={i === 1 ? "[0-9 +]{10,15}" : undefined}
+                          />
+                        </label>
+                      ),
+                    )}
+                    <button>Download request</button>
+                  </form>
+                )}
+              </>
+            )}
+          </aside>
+        </div>
+      )}
+    </div>
+  );
+}
+createRoot(document.getElementById("root")).render(<App />);
