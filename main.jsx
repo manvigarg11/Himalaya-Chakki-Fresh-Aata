@@ -28,12 +28,46 @@ const range = [
 ];
 const links = ["Home", "Our Products", "Our Story", "FAQs", "Contact Us"];
 const id = (s) => s.toLowerCase().replace(" ", "-");
+// A curved ear of wheat grows from the last word of the heading.
+function WheatFlourish() {
+  return <svg className="ear" viewBox="0 0 160 80" aria-hidden="true">
+    <path className="stem" pathLength="1" d="M3 68 Q82 65 142 13" />
+    {Array.from({length:8},(_,i)=>{
+      const t=.29+i*.086;
+      const x=3+158*t-19*t*t, y=68-6*t-49*t*t;
+      return <g key={i} transform={`translate(${x} ${y}) rotate(${-9-i*4})`}>
+        <g className="kernels" style={{"--delay":(620+i*65)+"ms"}}>
+          <path d="M0 0 Q-1 -13 16 -18 Q14 -4 0 0" />
+          <path d="M0 0 Q6 12 23 10 Q14 -2 0 0" fill="#c48621"/>
+          <path d="M10 -11 L26 -29 M15 8 L39 9" strokeWidth=".85" stroke="currentColor"/>
+        </g>
+      </g>
+    })}
+  </svg>
+}
+
+function useReveals(contact) {
+  React.useEffect(()=>{
+    if (!window.IntersectionObserver || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const watcher=new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        if(!entry.isIntersecting) continue;
+        entry.target.classList.add("arrive");
+        watcher.unobserve(entry.target);
+      }
+    });
+    document.querySelectorAll(".features > div, .grid article, #our-story > *, #faqs details, #contact-us > *")
+      .forEach(el=>watcher.observe(el));
+    return ()=>watcher.disconnect();
+  },[contact]);
+}
+
 function Product({ item, i, add }) {
   const [name, description, sizes] = item;
   const [size, set] = useState(sizes[0]);
   return (
     <article>
-      <div className={"pack p" + i} role="img" aria-label={name} />
+      <div key={size} className={"pack p" + i} role="img" aria-label={name} />
       <h3>{name}</h3>
       <p>{description}</p>
       <div className="row">
@@ -88,6 +122,7 @@ function Contact() {
 }
 function App() {
   const [contact,setContact]=useState(location.hash==="#contact-us");
+  useReveals(contact);
   React.useEffect(()=>{
     function route(){
       setContact(location.hash==="#contact-us");
@@ -162,7 +197,7 @@ function App() {
             toggle(false);
           }}
         >
-          <ShoppingBag size={19} /> My Bag <b>{count}</b>
+          <ShoppingBag size={19} /> My Bag <b key={count}>{count}</b>
         </button>
         <button
           aria-label="Menu"
@@ -174,6 +209,9 @@ function App() {
       </header>
       <main>{contact ? <Contact/> : <>
         <section className="hero">
+          <div className="sunlight" aria-hidden="true">
+            {Array.from({length:18},(_,i)=><i key={i} style={{left:(i*37%96)+"%",top:(i*53%80+15)+"%",animationDelay:(i%7)*.23+"s"}}/>)}
+          </div>
           <div className="copy">
             <div className="label">
               <Wheat />
@@ -182,7 +220,7 @@ function App() {
             <h1>
               Chakki Fresh
               <br />
-              <em>Aata</em>
+              <em>Aata</em><WheatFlourish/>
             </h1>
             <p>
               Traditionally stone-ground whole wheat for soft, fluffy rotis and

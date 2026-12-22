@@ -488,3 +488,44 @@ body:has(aside) {
 body:has(#contact-us) nav a:last-child{border-color:#bd7d28}
 @media(max-width:1100px){nav{gap:1.6vw}}
 @media(max-width:850px){#contact-us{grid-template-columns:100%;gap:24px}footer{flex-wrap:wrap;gap:10px}}
+
+/* Harvest motion */
+.hero { position: relative; overflow: hidden }
+.copy { position: relative }
+.ear { width: 1.55em; margin-left: .12em; color:#daa035; fill:currentColor; overflow:visible }
+.stem { fill:none; stroke:#b97719; stroke-width:2.6; stroke-linecap:round }
+.sunlight { position:absolute; inset:0 0 0 41%; pointer-events:none }
+.sunlight i { position:absolute; opacity:0; width:5px; height:5px; border-radius:50%; background:#fffbd7; box-shadow:0 0 8px 3px #ffc14b99 }
+.sunlight i:nth-child(odd) { width:3px; height:3px }
+@media(max-width:700px){.sunlight{inset:auto 0 0;height:74vw}}
+@keyframes rise {from{opacity:0;transform:translateY(20px)}}
+@keyframes draw {from{stroke-dashoffset:1}}
+@keyframes bloom {from{transform:scale(0)} 75%{transform:scale(1.09)} to{transform:scale(1)}}
+@keyframes gold {0%,100%{opacity:0} 32%{opacity:.95} 70%{opacity:.45} to{transform:translate(36px,-110px)}}
+@keyframes drawer {from{transform:translateX(100%)}}
+@keyframes veil {from{opacity:0}}
+@keyframes changePack {from{transform:scale(.93) rotate(-3deg)} 70%{transform:scale(1.025) rotate(1deg)}}
+@keyframes sway {0%,100%{transform:rotate(0)} 40%{transform:rotate(-14deg)} 75%{transform:rotate(6deg)}}
+@media(prefers-reduced-motion:no-preference){
+  .copy > *, .arrive { animation:rise .55s cubic-bezier(.2,.8,.3,1) backwards }
+  .copy h1,.arrive:nth-child(2){animation-delay:.09s}
+  .copy p,.arrive:nth-child(3){animation-delay:.18s}
+  .copy .button,.arrive:nth-child(4){animation-delay:.27s}
+  .stem{stroke-dasharray:1;animation:draw .8s .35s backwards}
+  .kernels{animation:bloom .36s var(--delay) backwards}
+  .sunlight i{animation:gold 3.2s ease-out}
+  .shade{animation:veil .22s}
+  aside{animation:drawer .38s cubic-bezier(.22,.85,.28,1)}
+  .bag b{animation:bloom .36s}
+  .pack{animation:changePack .46s;transition:translate .35s,rotate .35s}
+  article,button,.button,.button svg,nav a{transition:box-shadow .3s,translate .3s,background-color .25s,border-color .25s}
+  button:active,.button:active{translate:0 2px}
+  details[open] p,nav.show{animation:rise .27s}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  article:hover{translate:0 -6px;box-shadow:0 18px 34px #63461a1a}
+  article:hover .pack{translate:0 -5px;rotate:-3deg}
+  .hero .button:hover svg{translate:5px 0}
+  .features>div:hover svg,.brand:hover .logo,.bag:hover svg{animation:sway .65s}
+}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
