@@ -6,7 +6,9 @@ const b = await chromium.launch({
 const p = await b.newPage({ deviceScaleFactor: 0.45 });
 p.setDefaultTimeout(3500);
 await p.route("https://offline.test/",route=>route.fulfill({path:"Himalaya.html",contentType:"text/html"})); await p.goto("https://offline.test/");
-await p.waitForSelector("h1");
+await p.waitForSelector(".current");
+await p.click('[aria-label="Next slide"]');
+await p.waitForSelector(".current h1");
 await p.evaluate(() => document.fonts.ready);
 for (const width of [1440, 768, 390, 320]) {
   await p.setViewportSize({ width, height: 900 });

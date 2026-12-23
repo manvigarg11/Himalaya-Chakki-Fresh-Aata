@@ -1,4 +1,4 @@
-import {Phone} from "lucide-react";
+import {ChevronLeft,ChevronRight,Pause,Play,Phone} from "lucide-react";
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -30,7 +30,7 @@ const links = ["Home", "Our Products", "Our Story", "FAQs", "Contact Us"];
 const id = (s) => s.toLowerCase().replace(" ", "-");
 function MustardOil({add}) {
   return (
-    <div className="grid oil">
+    <div id="mustard-oil" className="grid oil">
       <div className="oil-intro">
         <div className="label">Cold pressed</div>
         <h3>Kacchi Ghani<br/>Mustard Oil</h3>
@@ -144,6 +144,81 @@ function Contact() {
     </form>
   </section>
 }
+const slides = ["Kacchi Ghani Sarso Oil", "Chakki Fresh Aata", "Chakki Fresh Besan", "Mustard Oil Bottle and Tin", "Chawal Atta"];
+function Showcase({blocked}) {
+  const [{index, previous, direction}, setSlide] = useState({index:0,previous:-1,direction:1});
+  const [paused, pause] = useState(()=>matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const start = React.useRef(null);
+  function move(step) {
+    setSlide(old => ({
+      index:(old.index+step+slides.length)%slides.length,
+      previous:old.index, direction:Math.sign(step)
+    }));
+  }
+  React.useEffect(()=>{
+    if(paused || blocked) return;
+    const timer=setTimeout(()=>move(1),4500);
+    return ()=>clearTimeout(timer);
+  },[index,paused,blocked]);
+  function swipe(e) {
+    const first=start.current;
+    start.current=null;
+    if(!first)return;
+    const dx=e.changedTouches[0].clientX-first.clientX;
+    if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-first.clientY)) move(dx<0?1:-1);
+  }
+  return <div className="showcase" role="region" aria-label="Featured products" aria-roledescription="carousel"
+    onKeyDown={e=>{if(e.key==="ArrowRight")move(1);if(e.key==="ArrowLeft")move(-1)}}>
+    <div className="frames" style={{"--from":direction*100+"%","--to":-direction*100+"%"}}
+      onTouchStart={e=>start.current=e.touches[0]} onTouchEnd={swipe}>
+      {slides.map((name,i)=>
+        <div key={name} className={"frame "+(index===i?"current":previous===i?"leaving":"")}
+          inert={index!==i} aria-label={name} role="group">
+          {i===1 ? <WheatHero/> : i===0 || i===3 ?
+            <a className={"poster poster"+i} href="#mustard-oil" aria-label={"Shop "+name}/> :
+            <div className={"flour flour"+i}>
+              <div>
+                <div className="label">{i===2?"Gram flour":"Rice flour"}</div>
+                <h2>{i===2?"Chakki Fresh":"Chawal"}<br/><em>{i===2?"Besan":"Atta"}</em></h2>
+                <p>{range[i===2?1:2][1]}</p>
+                <a className="button" href="#our-products">Shop Products <ArrowRight size={18}/></a>
+              </div>
+              <div className={"pack "+(i===2?"p1":"p2")}/>
+            </div>}
+        </div>)}
+    </div>
+    <div className="slide-controls">
+      <button aria-label="Previous slide" onClick={()=>move(-1)}><ChevronLeft/></button>
+      {slides.map((name,i)=><button className="dot" key={name} aria-label={"Show "+name} aria-current={i===index} onClick={()=>i!==index&&move(i-index)}/>)}
+      <button aria-label="Next slide" onClick={()=>move(1)}><ChevronRight/></button>
+      <button aria-label={paused?"Play carousel":"Pause carousel"} onClick={()=>pause(!paused)}>{paused?<Play size={16}/>:<Pause size={16}/>}</button>
+    </div>
+  </div>
+}
+
+function WheatHero(){return (<div className="hero">
+          <div className="sunlight" aria-hidden="true">
+            {Array.from({length:18},(_,i)=><i key={i} style={{left:(i*37%96)+"%",top:(i*53%80+15)+"%",animationDelay:(i%7)*.23+"s"}}/>)}
+          </div>
+          <div className="copy">
+            <div className="label">
+              <Wheat />
+              100% Whole Wheat
+            </div>
+            <h1>
+              Chakki Fresh
+              <br />
+              <em>Aata</em><WheatFlourish/>
+            </h1>
+            <p>
+              Traditionally stone-ground whole wheat for soft, fluffy rotis and
+              the taste of home.
+            </p>
+            <a className="button" href="#our-products">
+              Shop Products <ArrowRight size={20} />
+            </a>
+          </div>
+        </div>)}
 function App() {
   const [contact,setContact]=useState(location.hash==="#contact-us");
   useReveals(contact);
@@ -232,29 +307,7 @@ function App() {
         </button>
       </header>
       <main>{contact ? <Contact/> : <>
-        <section className="hero">
-          <div className="sunlight" aria-hidden="true">
-            {Array.from({length:18},(_,i)=><i key={i} style={{left:(i*37%96)+"%",top:(i*53%80+15)+"%",animationDelay:(i%7)*.23+"s"}}/>)}
-          </div>
-          <div className="copy">
-            <div className="label">
-              <Wheat />
-              100% Whole Wheat
-            </div>
-            <h1>
-              Chakki Fresh
-              <br />
-              <em>Aata</em><WheatFlourish/>
-            </h1>
-            <p>
-              Traditionally stone-ground whole wheat for soft, fluffy rotis and
-              the taste of home.
-            </p>
-            <a className="button" href="#our-products">
-              Shop Products <ArrowRight size={20} />
-            </a>
-          </div>
-        </section>
+        <Showcase blocked={!!panel || menu}/>
         <div className="features">
           {[
             [Wheat, "Whole Wheat", "Bran and germ included"],

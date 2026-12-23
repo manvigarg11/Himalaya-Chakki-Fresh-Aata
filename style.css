@@ -545,3 +545,47 @@ body:has(#contact-us) nav a:last-child{border-color:#bd7d28}
 .oil .oil-Tin {background-position:right center}
 .oil button {margin:auto}
 @media(max-width:850px){.oil{margin-top:12px}}
+
+/* Product carousel */
+.frames{position:relative;overflow:hidden;aspect-ratio:2;touch-action:pan-y pinch-zoom;background:var(--cream)}
+.frame{position:absolute;inset:0;visibility:hidden}
+.frame.current{visibility:visible;z-index:1}
+.frame .hero{height:100%;min-height:0}
+.poster{display:block;height:100%;background:url(/banners.png) center top/100% 200% no-repeat}
+.poster3{background-position:center bottom}
+.flour{display:flex;align-items:center;justify-content:space-between;height:100%;padding:0 8%;background:radial-gradient(circle at 72% 45%,#fffbe9,#ffe6a2 40%,#fff8e7 80%)}
+.flour4{background:radial-gradient(circle at 72% 45%,#fffef5,#c7dfce 40%,#f4f8ef 80%)}
+.flour h2{font-size:6vw;letter-spacing:-.05em}
+.flour p{font-size:1.45vw}
+.flour .pack{width:39vw;margin:0}
+.slide-controls{display:flex;align-items:center;justify-content:center;background:var(--cream);padding:3px 0}
+.slide-controls button{background:transparent;color:var(--green);padding:0;width:44px;height:42px}
+.slide-controls .dot{width:30px}
+.dot:before{content:"";width:8px;height:8px;background:#bfbbaa;border-radius:10px}
+.dot[aria-current=true]:before{background:var(--green);width:24px}
+@keyframes enterSlide{from{transform:translateX(var(--from))}}
+@keyframes leaveSlide{from{transform:translateX(0);visibility:visible}to{transform:translateX(var(--to));visibility:visible}}
+@media(prefers-reduced-motion:no-preference){
+.frames:has(.leaving) .current{animation:enterSlide .65s ease-in-out}
+.frame.leaving{animation:leaveSlide .65s ease-in-out}
+.dot:before{transition:width .25s}
+}
+@media(max-width:1050px){
+.frame h1,.flour h2{font-size:6.1vw;margin:1vw 0}
+.frame p{font-size:1.8vw;margin:0 0 2vw}
+.frame .button{font-size:1.65vw;padding:1.2vw 2vw;gap:1vw}
+.frame .button svg{width:2vw;height:2vw}
+.frame .label{font-size:1.4vw;letter-spacing:.12em;justify-content:start}
+.frame .label svg{width:2vw;height:2vw}
+.frame .hero{background:linear-gradient(90deg,#fff9efab,transparent 65%),url(/hero.png) 60% center/cover;text-align:left;justify-content:start;padding:0 5%}
+.frame .hero p{max-width:44vw}
+.frame .hero .button{margin:0}
+}
+@media(max-width:600px){
+.frame .label,.frame p{display:none}
+.frame .button{font-size:clamp(11px,2.8vw,16px);padding:2vw 3vw;margin-top:2vw}
+.frame .button svg{width:3vw;height:3vw}
+.frame h1,.flour h2{font-size:7.2vw}
+.flour{padding:0 5%}
+.flour .pack{width:44vw}
+}
