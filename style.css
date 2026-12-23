@@ -529,3 +529,19 @@ body:has(#contact-us) nav a:last-child{border-color:#bd7d28}
   .features>div:hover svg,.brand:hover .logo,.bag:hover svg{animation:sway .65s}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
+
+.logo, .oil .pack { background-image:url(/harvest.png) }
+.logo { background-position:3.7% 54%;background-size:330% auto }
+.oil { align-items:stretch; margin-top:24px }
+.oil-intro { background:radial-gradient(ellipse at bottom right,#396338,#113e28 78%);color:#ffebad;border-radius:20px;display:flex;flex-direction:column;justify-content:center;text-align:left;padding:clamp(22px,3vw,54px) }
+#our-products .oil-intro .label {justify-content:flex-start;color:#ffd272}
+#our-products .oil-intro .label:before {display:none}
+.oil-intro h3 {font-size:clamp(30px,3vw,54px);line-height:1.1;margin:24px 0 0}
+.oil-intro p {color:#fff9eb;margin:20px 0 28px}
+.oil-intro a {display:flex;gap:8px;align-items:center;font-weight:600}
+.oil-intro a:hover {text-decoration:underline}
+.oil article {background:#fff4d8}
+.oil .pack {background-position:center;background-size:300% auto}
+.oil .oil-Tin {background-position:right center}
+.oil button {margin:auto}
+@media(max-width:850px){.oil{margin-top:12px}}

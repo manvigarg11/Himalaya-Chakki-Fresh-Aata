@@ -28,6 +28,30 @@ const range = [
 ];
 const links = ["Home", "Our Products", "Our Story", "FAQs", "Contact Us"];
 const id = (s) => s.toLowerCase().replace(" ", "-");
+function MustardOil({add}) {
+  return (
+    <div className="grid oil">
+      <div className="oil-intro">
+        <div className="label">Cold pressed</div>
+        <h3>Kacchi Ghani<br/>Mustard Oil</h3>
+        <p>Bring the bold flavour of sarso to homemade pickles, sabzi and tadka.</p>
+        <a href="#contact-us">Ask about pack sizes <ArrowRight size={17}/></a>
+      </div>
+      {["Bottle","Tin"].map(pack => {
+        const name = "Kacchi Ghani Mustard Oil · " + pack;
+        return (
+          <article key={pack} aria-label={name}>
+            <div className={"pack oil-" + pack} role="img" aria-label={name}/>
+            <h3>Mustard Oil · {pack}</h3>
+            <button onClick={()=>add(name,1)} aria-label={"Add " + name + " to bag"}>
+              Add to bag <Plus size={17}/>
+            </button>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
 // A curved ear of wheat grows from the last word of the heading.
 function WheatFlourish() {
   return <svg className="ear" viewBox="0 0 160 80" aria-hidden="true">
@@ -178,7 +202,7 @@ function App() {
     >
       <header>
         <a className="brand" href="#home">
-          <span className="logo" />{" "}
+          <span className="logo" role="img" aria-label="Himalaya Chakki Fresh Aata" />{" "}
           <div>
             Himalaya<small>Chakki Fresh Aata</small>
           </div>
@@ -248,16 +272,17 @@ function App() {
           ))}
         </div>
         <section id="our-products">
-          <div className="label">From our chakki</div>
+          <div className="label">Flours &amp; mustard oil</div>
           <h2>Our Products</h2>
           <div className="grid">
             {range.map((r, i) => (
               <Product key={i} item={r} i={i} add={change} />
             ))}
           </div>
+          <MustardOil add={change}/>
         </section>
         <section id="our-story">
-          <span className="logo" />
+          <span className="logo" role="img" aria-label="Himalaya Chakki Fresh Aata" />
           <div>
             <h2>Our Story</h2>
             <p>
