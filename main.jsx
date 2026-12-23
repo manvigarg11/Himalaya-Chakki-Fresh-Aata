@@ -157,7 +157,9 @@ function Registration(){
       <div className="label"><ShieldCheck/>Food business records</div>
       <h1>FSSAI<br/><em>Registration</em></h1>
       <p>From the pack to the public record. Look up our Halduchaur food business on the Food Safety and Standards Authority of India’s FoSCoS portal.</p>
-      <a className="button" href="https://foscos.fssai.gov.in/" target="_blank" rel="noopener noreferrer">Open FoSCoS <ArrowRight size={18}/></a>
+      <a className="button" href="./public/FSSAI-Registration.pdf" target="_blank" rel="noopener noreferrer">View original PDF <ArrowRight size={18}/></a>
+      <p className="pdf-info">5 pages · Opens in a new tab</p>
+      <a className="verify-link" href="https://foscos.fssai.gov.in/" target="_blank" rel="noopener noreferrer">Open FoSCoS <ArrowRight size={18}/></a>
     </div>
     <div className="record">
       <div className="label">Registration number</div>
