@@ -17,8 +17,15 @@ import "@fontsource/dm-sans/latin-400.css";
 import "@fontsource/dm-sans/latin-600.css";
 import "@fontsource/fraunces/latin-600.css";
 import "./style.css";
+import hindi from "./hi.json";
+const Language = React.createContext(false);
+function translate(text) {
+  if (Object.hasOwn(hindi,text)) return hindi[text];
+  return text.split(" · ").map(part => hindi[part] ?? part.replace(/ kg$/, " किलो")).join(" · ");
+}
+const english = text => text;
 const range = [
-  ["Chakki Fresh Aata", "Whole wheat flour for soft rotis and parathas", [5]],
+  ["Chakki Fresh Aata", "Whole wheat flour for soft rotis and parathas", [1, 5, 10]],
   [
     "Chakki Fresh Besan",
     "Gram flour for crisp pakoras and laddoos",
@@ -29,28 +36,31 @@ const range = [
 const links = ["Home", "Our Products", "Our Story", "FAQs", "FSSAI", "Contact Us"];
 const id = (s) => s.toLowerCase().replace(" ", "-");
 function MustardOil({add}) {
+  const hi=React.useContext(Language);
+  const t=hi?translate:english;
+
   const [tin,setTin]=useState("5");
   return (
     <div id="mustard-oil" className="grid oil">
       <div className="oil-intro">
-        <div className="label">Cold pressed</div>
-        <h3>Kacchi Ghani<br/>Mustard Oil</h3>
-        <p>Bring the bold flavour of sarso to homemade pickles, sabzi and tadka.</p>
-        <a href="#contact-us">Enquire about delivery <ArrowRight size={17}/></a>
+        <div className="label">{t("Cold pressed")}</div>
+        <h3>{t("Kacchi Ghani")}<br/>{t("Mustard Oil")}</h3>
+        <p>{t("Bring the bold flavour of sarso to homemade pickles, sabzi and tadka.")}</p>
+        <a href="#contact-us">{t("Enquire about delivery")} <ArrowRight size={17}/></a>
       </div>
       {["Bottle","Tin"].map(pack => {
         const weight = pack==="Tin" ? tin : "1";
         const name = "Kacchi Ghani Mustard Oil · " + pack + " · " + weight + " kg";
         return (
-          <article key={pack} aria-label={name}>
-            <div className={"pack oil-" + pack} role="img" aria-label={name}/>
-            <h3>Mustard Oil · {pack}</h3>
+          <article key={pack} aria-label={t(name)}>
+            <div className={"pack oil-" + pack} role="img" aria-label={t(name)}/>
+            <h3>{t("Mustard Oil")} · {t(pack)}</h3>
             <div className="row">
-            {pack==="Tin" ? <select aria-label="Mustard oil tin weight" value={tin} onChange={e=>setTin(e.target.value)}>
-              <option value="5">5 kg</option><option value="10">10 kg</option>
-            </select> : <strong>1 kg</strong>}
-            <button onClick={()=>add(name,1)} aria-label={"Add " + name + " to bag"}>
-              Add to bag <Plus size={17}/>
+            {pack==="Tin" ? <select aria-label={t("Mustard oil tin weight")} value={tin} onChange={e=>setTin(e.target.value)}>
+              <option value="5">5 {t("kg")}</option><option value="10">10 {t("kg")}</option>
+            </select> : <strong>1 {t("kg")}</strong>}
+            <button onClick={()=>add(name,1)} aria-label={hi?t(name)+" बैग में डालें":"Add " + name + " to bag"}>
+              {t("Add to bag")} <Plus size={17}/>
             </button></div>
           </article>
         );
@@ -93,32 +103,38 @@ function useReveals(contact) {
 }
 
 function Product({ item, i, add }) {
+  const hi=React.useContext(Language);
+  const t=hi?translate:english;
+
   const [name, description, sizes] = item;
-  const [size, set] = useState(sizes[0]);
+  const [size, set] = useState(i===0 ? 5 : sizes[0]);
   return (
     <article>
-      <div key={size} className={"pack p" + i} role="img" aria-label={name} />
-      <h3>{name}</h3>
-      <p>{description}</p>
+      <div key={size} className={"pack p" + i} role="img" aria-label={t(name)} />
+      <h3>{t(name)}</h3>
+      <p>{t(description)}</p>
       <div className="row">
         <select
-          aria-label={name + " weight"}
+          value={size} aria-label={hi?t(name)+" का वजन":name+" weight"}
           onChange={(e) => set(e.target.value)}
         >
           {sizes.map((s) => (
             <option key={s} value={s}>
-              {s} kg
+              {s} {t("kg")}
             </option>
           ))}
         </select>
         <button onClick={() => add(name + " · " + size + " kg", 1)}>
-          Add to bag <Plus size={17} />
+          {t("Add to bag")} <Plus size={17} />
         </button>
       </div>
     </article>
   );
 }
 function Contact() {
+  const hi=React.useContext(Language);
+  const t=hi?translate:english;
+
   const [status,setStatus]=useState("");
   async function submit(event) {
     event.preventDefault();
@@ -126,43 +142,46 @@ function Contact() {
     const data=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]));
     if(Object.values(data).some(v=>!v)||!/^\+?\d{10,15}$/.test(data.phone.replace(/[ -]/g,"")))
       return setStatus("Complete every field and enter a phone number with 10 to 15 digits.");
-    const message=["Himalaya enquiry",data.name,data.phone,data.email,data.message].join("\n");
+    const message=[t("Himalaya enquiry"),data.name,data.phone,data.email,data.message].join("\n");
     location.href="https://wa.me/919639283199?text="+encodeURIComponent(message);
   }
   return <section id="contact-us">
     <div>
-      <div className="label"><Wheat/>Himalaya</div>
-      <h1>Contact Us</h1>
-      <p>Questions about pack sizes, delivery or bulk orders? Call Ashish or use the form.</p>
-      <h3>Ashish Kumar Garg</h3>
-      <address>Halduchaur, Haldwani (Uttarakhand)</address>
+      <div className="label"><Wheat/>{t("Himalaya")}</div>
+      <h1>{t("Contact Us")}</h1>
+      <p>{t("Questions about pack sizes, delivery or bulk orders? Call Ashish or use the form.")}</p>
+      <h3>{t("Ashish Kumar Garg")}</h3>
+      <address>{t("Halduchaur, Haldwani (Uttarakhand)")}</address>
       <a className="button" href="tel:+919639283199"><Phone size={18}/>+91 96392 83199</a>
-      <p><a href="#our-products">← Browse our products</a></p>
+      <p><a href="#our-products">{t("← Browse our products")}</a></p>
     </div>
     <form onSubmit={submit}>
-      <h3>How can we help?</h3>
-      <label>Your name<input required name="name" autoComplete="name" maxLength={100}/></label>
-      <label>Phone number<input required name="phone" type="tel" autoComplete="tel" maxLength={22}/></label>
-      <label>Email address<input required name="email" type="email" autoComplete="email" maxLength={120}/></label>
-      <label>Message<textarea required rows={4} name="message" maxLength={1500}/></label>
-      <p>Review your details in WhatsApp and tap Send to finish.</p>
-      <button disabled={status==="Saving…"}>Continue to WhatsApp <ArrowRight size={18}/></button>
-      <div role="status">{status}</div>
+      <h3>{t("How can we help?")}</h3>
+      <label>{t("Your name")}<input required name="name" autoComplete="name" maxLength={100}/></label>
+      <label>{t("Phone number")}<input required name="phone" type="tel" autoComplete="tel" maxLength={22}/></label>
+      <label>{t("Email address")}<input required name="email" type="email" autoComplete="email" maxLength={120}/></label>
+      <label>{t("Message")}<textarea required rows={4} name="message" maxLength={1500}/></label>
+      <p>{t("Review your details in WhatsApp and tap Send to finish.")}</p>
+      <button disabled={status==="Saving…"}>{t("Continue to WhatsApp")} <ArrowRight size={18}/></button>
+      <div role="status">{t(status)}</div>
     </form>
   </section>
 }
 function Registration(){
+  const hi=React.useContext(Language);
+  const t=hi?translate:english;
+
   return <section id="fssai">
     <div className="reg-intro">
-      <div className="label"><ShieldCheck/>Food business records</div>
-      <h1>FSSAI<br/><em>Registration</em></h1>
-      <p>From the pack to the public record. Look up our Halduchaur food business on the Food Safety and Standards Authority of India’s FoSCoS portal.</p>
-      <a className="button" href="./public/FSSAI-Registration.pdf" target="_blank" rel="noopener noreferrer">View original PDF <ArrowRight size={18}/></a>
-      <p className="pdf-info">5 pages · Opens in a new tab</p>
-      <a className="verify-link" href="https://foscos.fssai.gov.in/" target="_blank" rel="noopener noreferrer">Open FoSCoS <ArrowRight size={18}/></a>
+      <div className="label"><ShieldCheck/>{t("Food business records")}</div>
+      <h1>FSSAI<br/><em>{t("Registration")}</em></h1>
+      <p>{t("From the pack to the public record. Look up our Halduchaur food business on the Food Safety and Standards Authority of India’s FoSCoS portal.")}</p>
+      <a className="button" href="./public/FSSAI-Registration.pdf" target="_blank" rel="noopener noreferrer">{t("View original PDF")} <ArrowRight size={18}/></a>
+      <p className="pdf-info">{t("5 pages · Opens in a new tab")}</p>
+      <a className="verify-link" href="https://foscos.fssai.gov.in/" target="_blank" rel="noopener noreferrer">{t("Open FoSCoS")} <ArrowRight size={18}/></a>
     </div>
     <div className="record">
-      <div className="label">Registration number</div>
+      <div className="label">{t("Registration number")}</div>
       <strong>22626238000204</strong>
       <dl>
         {[
@@ -173,9 +192,9 @@ function Registration(){
           ["Issued on","11 June 2026"],
           ["Fee paid through","10 June 2031"],
           ["Product annexure","Wheat and maize (06.1)"]
-        ].map(([key,value])=><div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}
+        ].map(([key,value])=><div key={key}><dt>{t(key)}</dt><dd>{t(value)}</dd></div>)}
       </dl>
-      <p>The certificate records the business registration under the Food Safety and Standards Act, 2006. It does not certify individual products. Use the number above to check current status on FoSCoS.</p>
+      <p>{t("The certificate records the business registration under the Food Safety and Standards Act, 2006. It does not certify individual products. Use the number above to check current status on FoSCoS.")}</p>
     </div>
   </section>
 }
@@ -187,20 +206,26 @@ const fieldCopy = {
   4:["Rice flour","Chawal","Atta","For delicate modaks and crisp, lacy dosas."]
 };
 function FieldHero({index}){
+  const hi=React.useContext(Language);
+  const t=hi?translate:english;
+
   const [label,title,accent,text]=fieldCopy[index];
   const oil=index===0||index===3;
   return <div className={"field field"+index}>
     <div className="copy">
-      <div className="label">{label}</div>
-      <h2>{title}<br/><em>{accent}</em></h2>
-      <p>{text}</p>
-      <a className="button" href={oil?"#mustard-oil":"#our-products"}>Shop {oil?"Oil":"Flour"} <ArrowRight size={18}/></a>
+      <div className="label">{t(label)}</div>
+      <h2>{t(title)}<br/><em>{t(accent)}</em></h2>
+      <p>{t(text)}</p>
+      <a className="button" href={oil?"#mustard-oil":"#our-products"}>{t(oil?"Shop Oil":"Shop Flour")} <ArrowRight size={18}/></a>
     </div>
   </div>
 }
 
 const slides = ["Kacchi Ghani Sarso Oil", "Chakki Fresh Aata", "Chakki Fresh Besan", "Mustard Oil Tin", "Chawal Atta"];
 function Showcase({blocked}) {
+  const hi=React.useContext(Language);
+  const t=hi?translate:english;
+
   const [{index, previous, direction}, setSlide] = useState({index:0,previous:-1,direction:1});
   const [paused, pause] = useState(()=>matchMedia("(prefers-reduced-motion: reduce)").matches);
   const start = React.useRef(null);
@@ -222,49 +247,61 @@ function Showcase({blocked}) {
     const dx=e.changedTouches[0].clientX-first.clientX;
     if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-first.clientY)) move(dx<0?1:-1);
   }
-  return <div className="showcase" role="region" aria-label="Featured products" aria-roledescription="carousel"
+  return <div className="showcase" role="region" aria-label={t("Featured products")} aria-roledescription="carousel"
     onKeyDown={e=>{if(e.key==="ArrowRight")move(1);if(e.key==="ArrowLeft")move(-1)}}>
     <div className="frames" style={{"--from":direction*100+"%","--to":-direction*100+"%"}}
       onTouchStart={e=>start.current=e.touches[0]} onTouchEnd={swipe}>
       {slides.map((name,i)=>
         <div key={name} className={"frame "+(index===i?"current":previous===i?"leaving":"")}
-          inert={index!==i} aria-label={name} role="group">
+          inert={index!==i} aria-label={t(name)} role="group">
           {i===1 ? <WheatHero/> : <FieldHero index={i}/>}
         </div>)}
     </div>
     <div className="slide-controls">
-      <button aria-label="Previous slide" onClick={()=>move(-1)}><ChevronLeft/></button>
-      {slides.map((name,i)=><button className="dot" key={name} aria-label={"Show "+name} aria-current={i===index} onClick={()=>i!==index&&move(i-index)}/>)}
-      <button aria-label="Next slide" onClick={()=>move(1)}><ChevronRight/></button>
-      <button aria-label={paused?"Play carousel":"Pause carousel"} onClick={()=>pause(!paused)}>{paused?<Play size={16}/>:<Pause size={16}/>}</button>
+      <button aria-label={t("Previous slide")} onClick={()=>move(-1)}><ChevronLeft/></button>
+      {slides.map((name,i)=><button className="dot" key={name} aria-label={hi?t(name)+" देखें":"Show "+name} aria-current={i===index} onClick={()=>i!==index&&move(i-index)}/>)}
+      <button aria-label={t("Next slide")} onClick={()=>move(1)}><ChevronRight/></button>
+      <button aria-label={t(paused?"Play carousel":"Pause carousel")} onClick={()=>pause(!paused)}>{paused?<Play size={16}/>:<Pause size={16}/>}</button>
     </div>
   </div>
 }
 
-function WheatHero(){return (<div className="hero">
+function WheatHero(){
+  const hi=React.useContext(Language);
+  const t=hi?translate:english;
+return (<div className="hero">
           <div className="sunlight" aria-hidden="true">
             {Array.from({length:18},(_,i)=><i key={i} style={{left:(i*37%96)+"%",top:(i*53%80+15)+"%",animationDelay:(i%7)*.23+"s"}}/>)}
           </div>
           <div className="copy">
             <div className="label">
               <Wheat />
-              100% Whole Wheat
+              {t("100% Whole Wheat")}
             </div>
             <h1>
-              Chakki Fresh
+              {t("Chakki Fresh")}
               <br />
-              <em>Aata</em><WheatFlourish/>
+              <em>{t("Aata")}</em><WheatFlourish/>
             </h1>
             <p>
-              Traditionally stone-ground whole wheat for soft, fluffy rotis and
-              the taste of home.
+              {t("Traditionally stone-ground whole wheat for soft, fluffy rotis and the taste of home.")}
             </p>
             <a className="button" href="#our-products">
-              Shop Products <ArrowRight size={20} />
+              {t("Shop Products")} <ArrowRight size={20} />
             </a>
           </div>
         </div>)}
 function App() {
+  const [hi,setHindi]=useState(()=>{
+    try{return localStorage.language==="hi"}catch{return false}
+  });
+  const t=hi?translate:english;
+  React.useLayoutEffect(()=>{
+    const lang=hi?"hi":"en";
+    document.documentElement.lang=lang;
+    document.title=t("Himalaya Chakki Fresh Aata");
+    try{localStorage.language=lang}catch{}
+  },[hi]);
   const [page,setPage]=useState(location.hash);
   useReveals(page);
   React.useEffect(()=>{
@@ -287,8 +324,8 @@ function App() {
   const count = Object.values(bag).reduce((a, b) => a + b, 0);
   function change(key, n) {
     const next = { ...bag, [key]: Math.min(99, (bag[key] || 0) + n) };
-    try {localStorage.bag = JSON.stringify(next)} catch { /* Session only */ }
     if (!next[key]) delete next[key];
+    try {localStorage.bag = JSON.stringify(next)} catch { /* Session only */ }
     setBag(next);
     open("My Bag");
     toggle(false);
@@ -297,11 +334,11 @@ function App() {
     e.preventDefault();
     const details = new FormData(e.currentTarget);
     const text = [
-      "Himalaya Chakki Fresh Aata",
-      "Please confirm pricing and delivery for the following items.",
-      ...Object.entries(bag).map(([product, qty]) => qty + " × " + product),
+      t("Himalaya Chakki Fresh Aata"),
+      t("Please confirm pricing and delivery for the following items."),
+      ...Object.entries(bag).map(([product, qty]) => qty + " × " + t(product)),
       "",
-      ...Array.from(details, ([key, value]) => key + ": " + value.trim())
+      ...Array.from(details, ([key, value]) => (hi?t({name:"Name",phone:"Phone",email:"Email",address:"Delivery address"}[key]):key) + ": " + value.trim())
     ].join("\n");
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([text], {type:"text/plain;charset=utf-8"}));
@@ -311,7 +348,7 @@ function App() {
     open("Quote request ready");
   }
   return (
-    <div
+    <Language.Provider value={hi}><div
       id="home"
       onKeyDown={(e) => {
         if (e.key === "Escape") {
@@ -322,18 +359,21 @@ function App() {
     >
       <header>
         <a className="brand" href="#home">
-          <span className="logo" role="img" aria-label="Himalaya Chakki Fresh Aata" />{" "}
+          <span className="logo" role="img" aria-label={t("Himalaya Chakki Fresh Aata")} />{" "}
           <div>
-            Himalaya<small>Chakki Fresh Aata</small>
+            {t("Himalaya")}<small>{t("Chakki Fresh Aata")}</small>
           </div>
         </a>
         <nav className={menu ? "show" : ""}>
           {links.map((l) => (
             <a key={l} onClick={() => toggle(false)} href={"#" + id(l)}>
-              {l}
+              {t(l)}
             </a>
           ))}
         </nav>
+        <button className="language" lang={hi?"en":"hi"} onClick={()=>setHindi(!hi)}>
+          {hi?"English":"हिन्दी"}
+        </button>
         <button
           className="bag"
           onClick={() => {
@@ -341,10 +381,10 @@ function App() {
             toggle(false);
           }}
         >
-          <ShoppingBag size={19} /> My Bag <b key={count}>{count}</b>
+          <ShoppingBag size={19} /> {t("My Bag")} <b key={count}>{count}</b>
         </button>
         <button
-          aria-label="Menu"
+          aria-label={t("Menu")}
           className="plain mobile"
           onClick={() => toggle(!menu)}
         >
@@ -363,15 +403,15 @@ function App() {
             <div key={title}>
               <Icon />
               <div>
-                {title}
-                <small>{text}</small>
+                {t(title)}
+                <small>{t(text)}</small>
               </div>
             </div>
           ))}
         </div>
         <section id="our-products">
-          <div className="label">Flours &amp; mustard oil</div>
-          <h2>Our Products</h2>
+          <div className="label">{t("Flours & mustard oil")}</div>
+          <h2>{t("Our Products")}</h2>
           <div className="grid">
             {range.map((r, i) => (
               <Product key={i} item={r} i={i} add={change} />
@@ -380,19 +420,16 @@ function App() {
           <MustardOil add={change}/>
         </section>
         <section id="our-story">
-          <span className="logo" role="img" aria-label="Himalaya Chakki Fresh Aata" />
+          <span className="logo" role="img" aria-label={t("Himalaya Chakki Fresh Aata")} />
           <div>
-            <h2>Our Story</h2>
+            <h2>{t("Our Story")}</h2>
             <p>
-              At Himalaya, we start with a familiar kitchen ritual. A handful of
-              aata, a little water and a warm tawa bring the family together. We
-              use a traditional stone chakki to grind the whole wheat grain,
-              keeping the bran and germ in the flour.
+              {t("At Himalaya, we start with a familiar kitchen ritual. A handful of aata, a little water and a warm tawa bring the family together. We use a traditional stone chakki to grind the whole wheat grain, keeping the bran and germ in the flour.")}
             </p>
           </div>
         </section>
         <section id="faqs">
-          <h2>FAQs</h2>
+          <h2>{t("FAQs")}</h2>
           {[
             [
               "How should I store my flour?",
@@ -408,20 +445,20 @@ function App() {
             ],
           ].map(([q, a]) => (
             <details key={q}>
-              <summary>{q}</summary>
-              <p>{a}</p>
+              <summary>{t(q)}</summary>
+              <p>{t(a)}</p>
             </details>
           ))}
         </section>
       </>}</main>
       <footer style={{height: "auto", minHeight: 94, paddingBlock: 22, flexWrap: "wrap", gap: 18, lineHeight: 1.6}}>
         <div>
-          <span>© 2027 Himalaya Chakki Fresh Aata. All Rights Reserved.</span>{" "}
-          <span style={{display: "inline-block"}}>Designed &amp; Developed by Manvi Garg</span>
+          <span>{t("© 2027 Himalaya Chakki Fresh Aata. All Rights Reserved.")}</span>{" "}
+          <span style={{display: "inline-block"}}>{t("Designed & Developed by Manvi Garg")}</span>
         </div>
         <div style={{display: "flex", gap: 20, flexWrap: "wrap"}}>
-          <a href="#fssai">FSSAI</a> <a href="#contact-us">Contact Us</a>
-          <a href="#home">Back to top ↑</a>
+          <a href="#fssai">FSSAI</a> <a href="#contact-us">{t("Contact Us")}</a>
+          <a href="#home">{t("Back to top ↑")}</a>
         </div>
       </footer>
       {panel && (
@@ -431,39 +468,39 @@ function App() {
             if (e.target === e.currentTarget) open("");
           }}
         >
-          <aside role="dialog" aria-modal="true" aria-label={panel}>
+          <aside role="dialog" aria-modal="true" aria-label={t(panel)}>
             <button
               className="plain close"
               autoFocus
-              aria-label="Close"
+              aria-label={t("Close")}
               onClick={() => open("")}
             >
               <X />
             </button>
-            <h2>{panel}</h2>
+            <h2>{t(panel)}</h2>
             {panel === "Quote request ready" ? (
               <p>
-                Share the downloaded text file with the seller for pricing and delivery. Nothing was sent automatically.
+                {t("Share the downloaded text file with the seller for pricing and delivery. Nothing was sent automatically.")}
               </p>
             ) : !count ? (
               <>
-                <p>Your bag is empty.</p>
+                <p>{t("Your bag is empty.")}</p>
                 <a
                   className="button"
                   href="#our-products"
                   onClick={() => open("")}
                 >
-                  Explore products
+                  {t("Explore products")}
                 </a>
               </>
             ) : (
               <>
                 {Object.entries(bag).map(([k, v]) => (
                   <div className="line" key={k}>
-                    {k}
+                    {t(k)}
                     <div className="row">
                       <button
-                        aria-label="Decrease"
+                        aria-label={t("Decrease")}
                         onClick={() => change(k, -1)}
                       >
                         <Minus size={14} />
@@ -471,7 +508,7 @@ function App() {
                       {v}
                       <button
                         disabled={v >= 99}
-                        aria-label="Increase"
+                        aria-label={t("Increase")}
                         onClick={() => change(k, 1)}
                       >
                         <Plus size={14} />
@@ -485,15 +522,15 @@ function App() {
                       open("Request a quote");
                     }}
                   >
-                    Request a quote <ArrowRight />
+                    {t("Request a quote")} <ArrowRight />
                   </button>
                 ) : (
                   <form onSubmit={downloadQuote}>
-                    <p>Download your details and bag as a text file to share with the seller.</p>
+                    <p>{t("Download your details and bag as a text file to share with the seller.")}</p>
                     {["Name", "Phone", "Email", "Delivery address"].map(
                       (n, i) => (
                         <label key={n}>
-                          {n}
+                          {t(n)}
                           <input
                             required
                             maxLength={100}
@@ -504,7 +541,7 @@ function App() {
                         </label>
                       ),
                     )}
-                    <button>Download request</button>
+                    <button>{t("Download request")}</button>
                   </form>
                 )}
               </>
@@ -512,7 +549,7 @@ function App() {
           </aside>
         </div>
       )}
-    </div>
+    </div></Language.Provider>
   );
 }
 createRoot(document.getElementById("root")).render(<App />);
