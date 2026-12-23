@@ -75,10 +75,10 @@ nav a {
   border-bottom: 2px solid transparent;
 }
 nav a:hover,
-body:not(:has(section:target)) nav a:first-child,
+body:not(:has(section:target,#fssai,#contact-us)) nav a:first-child,
 body:has(#our-products:target) nav a:nth-child(2),
 body:has(#our-story:target) nav a:nth-child(3),
-body:has(#faqs:target) nav a:last-child {
+body:has(#faqs:target) nav a:nth-child(4),body:has(#fssai) nav a:nth-child(5) {
   border-color: #bd7d28;
   color: var(--green);
 }
@@ -551,13 +551,6 @@ body:has(#contact-us) nav a:last-child{border-color:#bd7d28}
 .frame{position:absolute;inset:0;visibility:hidden}
 .frame.current{visibility:visible;z-index:1}
 .frame .hero{height:100%;min-height:0}
-.poster{display:block;height:100%;background:url(/banners.png) center top/100% 200% no-repeat}
-.poster3{background-position:center bottom}
-.flour{display:flex;align-items:center;justify-content:space-between;height:100%;padding:0 8%;background:radial-gradient(circle at 72% 45%,#fffbe9,#ffe6a2 40%,#fff8e7 80%)}
-.flour4{background:radial-gradient(circle at 72% 45%,#fffef5,#c7dfce 40%,#f4f8ef 80%)}
-.flour h2{font-size:6vw;letter-spacing:-.05em}
-.flour p{font-size:1.45vw}
-.flour .pack{width:39vw;margin:0}
 .slide-controls{display:flex;align-items:center;justify-content:center;background:var(--cream);padding:3px 0}
 .slide-controls button{background:transparent;color:var(--green);padding:0;width:44px;height:42px}
 .slide-controls .dot{width:30px}
@@ -571,7 +564,7 @@ body:has(#contact-us) nav a:last-child{border-color:#bd7d28}
 .dot:before{transition:width .25s}
 }
 @media(max-width:1050px){
-.frame h1,.flour h2{font-size:6.1vw;margin:1vw 0}
+.frame h1,.field h2{font-size:6.1vw;margin:1vw 0}
 .frame p{font-size:1.8vw;margin:0 0 2vw}
 .frame .button{font-size:1.65vw;padding:1.2vw 2vw;gap:1vw}
 .frame .button svg{width:2vw;height:2vw}
@@ -585,7 +578,28 @@ body:has(#contact-us) nav a:last-child{border-color:#bd7d28}
 .frame .label,.frame p{display:none}
 .frame .button{font-size:clamp(11px,2.8vw,16px);padding:2vw 3vw;margin-top:2vw}
 .frame .button svg{width:3vw;height:3vw}
-.frame h1,.flour h2{font-size:7.2vw}
-.flour{padding:0 5%}
+.frame h1,.field h2{font-size:7.2vw}
+.field{padding:0 5%}
 .flour .pack{width:44vw}
 }
+.field{height:100%;display:flex;align-items:center;padding:0 6%;background:linear-gradient(90deg,#fffaf2b8,#fff9ef99 34%,transparent 54%),url(/fields.png) center top/100% 400% no-repeat}
+.field2{background-position:center,center 33.333%}
+.field3{background-position:center,center 66.667%}
+.field4{background-position:center,center bottom}
+.field h2{font-size:6.25vw;letter-spacing:-.05em;margin:1.2vw 0}
+.field p{max-width:35vw;font-size:1.5vw;margin:0 0 2vw}
+.oil .row button{margin:0}
+address{font-style:normal;margin:0 0 20px}
+#fssai{display:grid;grid-template-columns:1fr 1.1fr;text-align:left;align-items:center;gap:6%;background:linear-gradient(115deg,#fff6df,#f6f8ee)}
+#fssai h1{font-size:clamp(40px,5vw,84px)}
+#fssai .label{justify-content:start}
+.reg-intro p{max-width:420px;margin-bottom:26px}
+.record{background:white;border-radius:18px;padding:clamp(18px,3vw,44px);box-shadow:0 15px 48px #59421714}
+.record strong{font:600 clamp(23px,2.4vw,44px) Fraunces;display:block;margin-top:12px;user-select:all}
+.record dl div{display:grid;grid-template-columns:40% 60%;padding:12px 0;border-top:1px solid #ebe6d7;font-size:15px}
+.record dd{margin:0;font-weight:600}
+.record p{font-size:14px;margin-bottom:0}
+@media(max-width:1150px){header{padding-inline:3%}nav{gap:1.4vw;font-size:14px}}
+@media(max-width:920px){.brand{font-size:22px}.brand .logo{width:50px}}
+@media(max-width:850px){#fssai{grid-template-columns:100%;gap:32px}}
+@media(max-width:600px){.field h2{font-size:7vw}.field .copy{width:49vw}.record dl div{grid-template-columns:1fr;gap:5px}.field .label{display:flex;font-size:2.4vw;letter-spacing:.06em}.field .label:after{display:none}}

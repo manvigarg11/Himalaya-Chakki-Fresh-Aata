@@ -26,26 +26,32 @@ const range = [
   ],
   ["Chawal Atta", "Rice flour for dosas and delicate modaks", [1, 2, 5]],
 ];
-const links = ["Home", "Our Products", "Our Story", "FAQs", "Contact Us"];
+const links = ["Home", "Our Products", "Our Story", "FAQs", "FSSAI", "Contact Us"];
 const id = (s) => s.toLowerCase().replace(" ", "-");
 function MustardOil({add}) {
+  const [tin,setTin]=useState("5");
   return (
     <div id="mustard-oil" className="grid oil">
       <div className="oil-intro">
         <div className="label">Cold pressed</div>
         <h3>Kacchi Ghani<br/>Mustard Oil</h3>
         <p>Bring the bold flavour of sarso to homemade pickles, sabzi and tadka.</p>
-        <a href="#contact-us">Ask about pack sizes <ArrowRight size={17}/></a>
+        <a href="#contact-us">Enquire about delivery <ArrowRight size={17}/></a>
       </div>
       {["Bottle","Tin"].map(pack => {
-        const name = "Kacchi Ghani Mustard Oil · " + pack;
+        const weight = pack==="Tin" ? tin : "1";
+        const name = "Kacchi Ghani Mustard Oil · " + pack + " · " + weight + " kg";
         return (
           <article key={pack} aria-label={name}>
             <div className={"pack oil-" + pack} role="img" aria-label={name}/>
             <h3>Mustard Oil · {pack}</h3>
+            <div className="row">
+            {pack==="Tin" ? <select aria-label="Mustard oil tin weight" value={tin} onChange={e=>setTin(e.target.value)}>
+              <option value="5">5 kg</option><option value="10">10 kg</option>
+            </select> : <strong>1 kg</strong>}
             <button onClick={()=>add(name,1)} aria-label={"Add " + name + " to bag"}>
               Add to bag <Plus size={17}/>
-            </button>
+            </button></div>
           </article>
         );
       })}
@@ -129,6 +135,7 @@ function Contact() {
       <h1>Contact Us</h1>
       <p>Questions about pack sizes, delivery or bulk orders? Call Ashish or use the form.</p>
       <h3>Ashish Kumar Garg</h3>
+      <address>Halduchaur, Haldwani (Uttarakhand)</address>
       <a className="button" href="tel:+919639283199"><Phone size={18}/>+91 96392 83199</a>
       <p><a href="#our-products">← Browse our products</a></p>
     </div>
@@ -144,7 +151,53 @@ function Contact() {
     </form>
   </section>
 }
-const slides = ["Kacchi Ghani Sarso Oil", "Chakki Fresh Aata", "Chakki Fresh Besan", "Mustard Oil Bottle and Tin", "Chawal Atta"];
+function Registration(){
+  return <section id="fssai">
+    <div className="reg-intro">
+      <div className="label"><ShieldCheck/>Food business records</div>
+      <h1>FSSAI<br/><em>Registration</em></h1>
+      <p>From the pack to the public record. Look up our Halduchaur food business on the Food Safety and Standards Authority of India’s FoSCoS portal.</p>
+      <a className="button" href="https://foscos.fssai.gov.in/" target="_blank" rel="noopener noreferrer">Open FoSCoS <ArrowRight size={18}/></a>
+    </div>
+    <div className="record">
+      <div className="label">Registration number</div>
+      <strong>22626238000204</strong>
+      <dl>
+        {[
+          ["Registered name","HIMALAYA CHAKI FRESH AATA"],
+          ["Business type","General Manufacturing"],
+          ["Issued by","Department of Food Safety, Government of Uttarakhand"],
+          ["Place of issue","Nainital"],
+          ["Issued on","11 June 2026"],
+          ["Fee paid through","10 June 2031"],
+          ["Product annexure","Wheat and maize (06.1)"]
+        ].map(([key,value])=><div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}
+      </dl>
+      <p>The certificate records the business registration under the Food Safety and Standards Act, 2006. It does not certify individual products. Use the number above to check current status on FoSCoS.</p>
+    </div>
+  </section>
+}
+
+const fieldCopy = {
+  0:["1 kg bottle","Kacchi Ghani","Sarso Oil","A bold mustard finish for a sizzling dal tadka."],
+  2:["Gram flour","Chakki Fresh","Besan","For crisp pakoras and slow-roasted besan laddoos."],
+  3:["5 kg & 10 kg tins","Mustard","Oil","For big batches of homemade achar and family feasts."],
+  4:["Rice flour","Chawal","Atta","For delicate modaks and crisp, lacy dosas."]
+};
+function FieldHero({index}){
+  const [label,title,accent,text]=fieldCopy[index];
+  const oil=index===0||index===3;
+  return <div className={"field field"+index}>
+    <div className="copy">
+      <div className="label">{label}</div>
+      <h2>{title}<br/><em>{accent}</em></h2>
+      <p>{text}</p>
+      <a className="button" href={oil?"#mustard-oil":"#our-products"}>Shop {oil?"Oil":"Flour"} <ArrowRight size={18}/></a>
+    </div>
+  </div>
+}
+
+const slides = ["Kacchi Ghani Sarso Oil", "Chakki Fresh Aata", "Chakki Fresh Besan", "Mustard Oil Tin", "Chawal Atta"];
 function Showcase({blocked}) {
   const [{index, previous, direction}, setSlide] = useState({index:0,previous:-1,direction:1});
   const [paused, pause] = useState(()=>matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -174,17 +227,7 @@ function Showcase({blocked}) {
       {slides.map((name,i)=>
         <div key={name} className={"frame "+(index===i?"current":previous===i?"leaving":"")}
           inert={index!==i} aria-label={name} role="group">
-          {i===1 ? <WheatHero/> : i===0 || i===3 ?
-            <a className={"poster poster"+i} href="#mustard-oil" aria-label={"Shop "+name}/> :
-            <div className={"flour flour"+i}>
-              <div>
-                <div className="label">{i===2?"Gram flour":"Rice flour"}</div>
-                <h2>{i===2?"Chakki Fresh":"Chawal"}<br/><em>{i===2?"Besan":"Atta"}</em></h2>
-                <p>{range[i===2?1:2][1]}</p>
-                <a className="button" href="#our-products">Shop Products <ArrowRight size={18}/></a>
-              </div>
-              <div className={"pack "+(i===2?"p1":"p2")}/>
-            </div>}
+          {i===1 ? <WheatHero/> : <FieldHero index={i}/>}
         </div>)}
     </div>
     <div className="slide-controls">
@@ -220,13 +263,13 @@ function WheatHero(){return (<div className="hero">
           </div>
         </div>)}
 function App() {
-  const [contact,setContact]=useState(location.hash==="#contact-us");
-  useReveals(contact);
+  const [page,setPage]=useState(location.hash);
+  useReveals(page);
   React.useEffect(()=>{
     function route(){
-      setContact(location.hash==="#contact-us");
+      setPage(location.hash);
       requestAnimationFrame(()=> {
-        if(location.hash==="#contact-us") window.scrollTo(0,0);
+        if(["#contact-us","#fssai"].includes(location.hash)) window.scrollTo(0,0);
         else document.getElementById(location.hash.slice(1)||"home")?.scrollIntoView();
       });
     }
@@ -306,7 +349,7 @@ function App() {
           {menu ? <X /> : <Menu />}
         </button>
       </header>
-      <main>{contact ? <Contact/> : <>
+      <main>{page==="#fssai" ? <Registration/> : page==="#contact-us" ? <Contact/> : <>
         <Showcase blocked={!!panel || menu}/>
         <div className="features">
           {[
@@ -375,7 +418,7 @@ function App() {
           <span style={{display: "inline-block"}}>Designed &amp; Developed by Manvi Garg</span>
         </div>
         <div style={{display: "flex", gap: 20, flexWrap: "wrap"}}>
-          <a href="#contact-us">Contact Us</a>
+          <a href="#fssai">FSSAI</a> <a href="#contact-us">Contact Us</a>
           <a href="#home">Back to top ↑</a>
         </div>
       </footer>
